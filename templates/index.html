@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Zylense.ai - AI Transcription & Translation</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+  /* Animated Gradient Background */
+  .background {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(-45deg, #ff6ec4, #7873f5, #4ade80, #facc15);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+    z-index: -2;
+  }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Floating Particles */
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    opacity: 0.3;
+    animation: floatParticles linear infinite;
+    z-index: -1;
+  }
+  @keyframes floatParticles {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+  }
+
+  /* Glassmorphic Card */
+  .card {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.1);
+    padding: 28px;
+    border-radius: 20px;
+    width: 95%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: fadeInUp 1s ease;
+    text-align: center;
+  }
+  @keyframes fadeInUp {
+    from { transform: translateY(30px) scale(0.98); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  h1 { font-size: 1.8rem; font-weight: 600; }
+  p.lead { color: #d1d5db; font-size: 0.95rem; margin-bottom: 20px; }
+
+  .uploader {
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+  .uploader:hover {
+    border-color: #38bdf8;
+    background: rgba(255, 255, 255, 0.05);
+    transform: scale(1.02);
+  }
+  .uploader.dragover {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: #38bdf8;
+  }
+
+  .btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #3b82f6, #06b6d4);
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+    color: #fff;
+  }
+  .btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.5);
+  }
+
+  select {
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+
+  .progress {
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06b6d4, #3b82f6);
+    transition: width 0.3s ease;
+  }
+
+  .results {
+    margin-top: 20px;
+    animation: fadeIn 0.5s ease;
+    text-align: left;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .segment {
+    background: rgba(255,255,255,0.06);
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    animation: fadeInUp 0.5s ease;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .seg-speaker { font-weight: bold; color: #38bdf8; }
+
+  footer {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+  footer strong { color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="background"></div>
+
+<div class="card">
+  <h1>🎙️ AI Audio Transcription</h1>
+  <p class="lead">Upload audio, identify speakers, and translate instantly.</p>
+
+  <div class="uploader" id="dropZone">
+    <p>Drag & drop your audio file here</p>
+    <p>or</p>
+    <input type="file" id="fileInput" hidden accept=".mp3,.wav,.m4a,.flac">
+    <button class="btn" id="chooseBtn">Choose File</button>
+    <br><br>
+    <select id="langSelect">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="es">Spanish</option>
+      <option value="fr">French</option>
+      <option value="de">German</option>
+    </select>
+    <br><br>
+    <button class="btn" id="uploadBtn">Upload & Transcribe</button>
+    <div class="progress" id="uploadProgress" style="display:none">
+      <div class="bar" id="uploadBar"></div>
+    </div>
+  </div>
+
+  <div class="results" id="results" style="display:none"></div>
+  
+  <div class="loading" id="loading" style="display:none; text-align: center; margin-top: 20px;">
+    <p>🔄 Processing audio... This may take a few minutes.</p>
+    <p style="font-size: 0.9rem; color: #94a3b8;">Transcribing → Identifying speakers → Translating</p>
+  </div>
+
+  <footer>Powered by <strong>Zylense.ai</strong> • WhisperX • Pyannote • Google Translate</footer>
+</div>
+
+<script>
+function main() {
+  // Floating particles
+  for (let i = 0; i < 25; i++) {
+    let particle = document.createElement("div");
+    particle.classList.add("particle");
+    document.body.appendChild(particle);
+
+    let size = Math.random() * 8 + 2;
+    particle.style.width = size + "px";
+    particle.style.height = size + "px";
+    particle.style.left = Math.random() * 100 + "vw";
+    particle.style.animationDuration = (Math.random() * 10 + 5) + "s";
+  }
+}
+main();
+
+// File handling logic
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const chooseBtn = document.getElementById('chooseBtn');
+const uploadBtn = document.getElementById('uploadBtn');
+const langSelect = document.getElementById('langSelect');
+const progressBar = document.getElementById('uploadBar');
+const progressContainer = document.getElementById('uploadProgress');
+const results = document.getElementById('results');
+const loading = document.getElementById('loading');
+let selectedFile = null;
+
+chooseBtn.onclick = () => fileInput.click();
+fileInput.onchange = e => selectedFile = e.target.files[0];
+
+dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('dragover'); };
+dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+dropZone.ondrop = e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  selectedFile = e.dataTransfer.files[0];
+};
+
+uploadBtn.onclick = () => {
+  if (!selectedFile) return alert("Please select a file.");
+  const formData = new FormData();
+  formData.append('audio_file', selectedFile);
+  formData.append('target_lang', langSelect.value);
+
+  progressContainer.style.display = 'block';
+  progressBar.style.width = '0%';
+  loading.style.display = 'block';
+  
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/transcribe', true);
+
+  xhr.upload.onprogress = e => {
+    if (e.lengthComputable) {
+      const percent = (e.loaded / e.total) * 100;
+      progressBar.style.width = percent + '%';
+    }
+  };
+
+  xhr.onload = () => {
+    console.log('Response status:', xhr.status);
+    console.log('Response text:', xhr.responseText);
+    
+    if (xhr.status === 200) {
+      try {
+        const data = JSON.parse(xhr.responseText);
+        console.log('Parsed data:', data);
+        
+        if (data.success && data.segments) {
+          displayResults(data);
+        } else if (data.error) {
+          alert("Error: " + data.error);
+        } else {
+          alert("Unexpected response format");
+        }
+      } catch (e) {
+        console.error('JSON parse error:', e);
+        alert("Error parsing response: " + xhr.responseText);
+      }
+    } else {
+      alert("Error during upload. Status: " + xhr.status);
+    }
+    loading.style.display = 'none';
+  };
+  
+  xhr.onerror = () => {
+    alert("Network error occurred");
+    loading.style.display = 'none';
+  };
+  
+  xhr.send(formData);
+};
+
+function displayResults(data) {
+  results.style.display = 'block';
+  results.innerHTML = '';
+  data.segments.forEach(seg => {
+    const div = document.createElement('div');
+    div.classList.add('segment');
+    div.innerHTML = `<div class="seg-speaker">${seg.speaker}</div>
+                     <div>${seg.text}</div>
+                     <div style="color:#94a3b8">${seg.translation}</div>`;
+    results.appendChild(div);
+  });
+}
+</script>
+</body>
+</html>
